@@ -17,7 +17,7 @@ export class CvTemplateController {
 
   static async getTemplateById(req: Request, res: Response): Promise<void> {
     try {
-      const { id } = req.params;
+      const id = req.params.id as string;
       const template = await prisma.cvTemplate.findUnique({
         where: { id },
       });
@@ -51,7 +51,7 @@ export class CvTemplateController {
 
   static async updateTemplate(req: Request, res: Response): Promise<void> {
     try {
-      const { id } = req.params;
+      const id = req.params.id as string;
       const { name, thumbnailUrl, htmlStructure, cssStyles, isActive } = req.body;
 
       const existing = await prisma.cvTemplate.findUnique({ where: { id } });
@@ -78,7 +78,7 @@ export class CvTemplateController {
 
   static async deleteTemplate(req: Request, res: Response): Promise<void> {
     try {
-      const { id } = req.params;
+      const id = req.params.id as string;
 
       const existing = await prisma.cvTemplate.findUnique({ where: { id } });
       if (!existing) {

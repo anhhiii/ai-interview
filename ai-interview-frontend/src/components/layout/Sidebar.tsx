@@ -62,6 +62,20 @@ export const Sidebar: React.FC<SidebarProps> = ({ isCollapsed }) => {
             </Link>
           );
         })}
+
+        {user?.role === 'ADMIN' && (
+          <Link
+            to="/admin"
+            className="flex items-center gap-3 p-3 rounded-xl transition-all group overflow-hidden whitespace-nowrap bg-black text-white hover:bg-gray-800 shadow-sm mt-3"
+          >
+            <span className="material-symbols-outlined text-[22px] text-white">
+              admin_panel_settings
+            </span>
+            {!isCollapsed && (
+              <span className="font-semibold text-[14px]">Admin Panel</span>
+            )}
+          </Link>
+        )}
       </nav>
 
       {/* User Footer */}

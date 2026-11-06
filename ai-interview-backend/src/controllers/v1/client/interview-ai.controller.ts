@@ -20,7 +20,7 @@ class InterviewAIController {
   });
 
   getInterview = asyncHandler(async (req: Request, res: Response) => {
-    const sessionId = req.params.id;
+    const sessionId = req.params.id as string;
     const interviewSession = await this.interviewAiService.getInterviewSession(
       req.user!.id,
       sessionId,
@@ -29,32 +29,32 @@ class InterviewAIController {
   });
 
   startInterview = asyncHandler(async (req: Request, res: Response) => {
-    const sessionId = req.params.id;
+    const sessionId = req.params.id as string;
     const messages = await this.interviewAiService.startInterviewSession(req.user!.id, sessionId);
     sendResponse(res, 200, 'Bắt đầu buổi phỏng vấn thành công', messages);
   });
 
   sendChatMessage = asyncHandler(async (req: Request, res: Response) => {
-    const sessionId = req.params.id;
+    const sessionId = req.params.id as string;
     const { message } = req.body;
     const result = await this.interviewAiService.sendChatMessage(req.user!.id, sessionId, message);
     sendResponse(res, 200, 'Phản hồi từ AI thành công', result);
   });
 
   submitInterviewResult = asyncHandler(async (req: Request, res: Response) => {
-    const sessionId = req.params.id;
+    const sessionId = req.params.id as string;
     const result = await this.interviewAiService.submitInterviewResult(req.user!.id, sessionId);
     sendResponse(res, 200, 'Nộp kết quả phỏng vấn thành công', result);
   });
 
   getInterviewResult = asyncHandler(async (req: Request, res: Response) => {
-    const sessionId = req.params.id;
+    const sessionId = req.params.id as string;
     const result = await this.interviewAiService.getInterviewResult(req.user!.id, sessionId);
     sendResponse(res, 200, 'Lấy báo cáo kết quả phỏng vấn thành công', result);
   });
 
   sendChatMessageWithTTS = asyncHandler(async (req: Request, res: Response) => {
-    const sessionId = req.params.id;
+    const sessionId = req.params.id as string;
     if (!req.file) {
       throw new AppException('Không tìm thấy file âm thanh đính kèm', 400);
     }
@@ -69,13 +69,13 @@ class InterviewAIController {
   });
 
   getInterviewMessages = asyncHandler(async (req: Request, res: Response) => {
-    const sessionId = req.params.id;
+    const sessionId = req.params.id as string;
     const messages = await this.interviewAiService.getInterviewMessages(req.user!.id, sessionId);
     sendResponse(res, 200, 'Lấy lịch sử tin nhắn thành công', messages);
   });
 
   streamInterviewEvents = asyncHandler(async (req: Request, res: Response) => {
-    const sessionId = req.params.id;
+    const sessionId = req.params.id as string;
 
     // Thiết lập headers bắt buộc cho SSE
     res.writeHead(200, {

@@ -68,7 +68,11 @@ export const useJobCategories = () => {
 
   return {
     // Data
-    categoriesTree: treeQuery.data?.data || [],
+    categoriesTree: Array.isArray(treeQuery.data?.data)
+      ? treeQuery.data.data
+      : Array.isArray(treeQuery.data)
+      ? treeQuery.data
+      : [],
     isTreeLoading: treeQuery.isLoading,
 
     // Custom flat hook

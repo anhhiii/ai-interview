@@ -21,7 +21,7 @@ class PackagesController {
    * Admin: Lấy gói dịch vụ theo ID
    */
   getById = asyncHandler(async (req: Request, res: Response) => {
-    const { id } = req.params;
+    const id = req.params.id as string;
     const pkg = await this.packagesService.getPackageById(id);
     return sendResponse(res, 200, 'Package retrieved successfully', pkg);
   });
@@ -38,7 +38,7 @@ class PackagesController {
    * Admin: Cập nhật gói dịch vụ
    */
   update = asyncHandler(async (req: Request, res: Response) => {
-    const { id } = req.params;
+    const id = req.params.id as string;
     const pkg = await this.packagesService.updatePackage(id, req.body);
     return sendResponse(res, 200, 'Package updated successfully', pkg);
   });
@@ -47,7 +47,7 @@ class PackagesController {
    * Admin: Xóa gói dịch vụ
    */
   delete = asyncHandler(async (req: Request, res: Response) => {
-    const { id } = req.params;
+    const id = req.params.id as string;
     const result = await this.packagesService.deletePackage(id);
     return sendResponse(res, 200, result.message);
   });

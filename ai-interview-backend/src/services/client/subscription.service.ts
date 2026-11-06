@@ -38,10 +38,12 @@ export class SubscriptionService {
       },
     });
 
-    const acc = process.env.SO_TAI_KHOAN;
-    const bank = process.env.NGAN_HANG;
+    const acc = process.env.SO_TAI_KHOAN || process.env.SEPAY_ACC_NUMBER;
+    const bank = process.env.NGAN_HANG || process.env.SEPAY_BANK_NAME;
     if (!acc || !bank) {
-      throw new Error('Thiếu cấu hình SO_TAI_KHOAN hoặc NGAN_HANG trong file .env');
+      throw new Error(
+        'Thiếu cấu hình SO_TAI_KHOAN/SEPAY_ACC_NUMBER hoặc NGAN_HANG/SEPAY_BANK_NAME trong file .env',
+      );
     }
 
     if (existingPending && existingPending.paymentRefId) {
@@ -93,7 +95,7 @@ export class SubscriptionService {
   }
 
   async getTransactionByIdAndUser(id: string, userId: string) {
-    let transaction = await prisma.transaction.findFirst({
+    const transaction = await prisma.transaction.findFirst({
       where: { id, userId },
       include: { user: true },
     });
@@ -115,7 +117,7 @@ export class SubscriptionService {
 
       // THỰC HIỆN POLLING TỪ SEPAY
       const expectedAmount = transaction.amount;
-      const sepayAccountNumber = process.env.SO_TAI_KHOAN;
+      const sepayAccountNumber = process.env.SO_TAI_KHOAN || process.env.SEPAY_ACC_NUMBER;
       const sepayApiToken = process.env.SEPAY_API_KEY;
 
       if (sepayAccountNumber && sepayApiToken && transaction.paymentRefId) {
@@ -135,6 +137,8 @@ export class SubscriptionService {
 
             if (responseData && responseData.transactions) {
               const transactions = responseData.transactions as any[];
+              const currentTx = transaction;
+              if (!currentTx.paymentRefId) return currentTx;
 
               for (const sepayTx of transactions) {
                 const transactionContent: string | undefined = sepayTx.transaction_content;
@@ -145,7 +149,7 @@ export class SubscriptionService {
 
                 // Kiểm tra nội dung chuyển khoản có chứa mã đối soát không
                 if (
-                  transactionContent.toLowerCase().includes(transaction.paymentRefId.toLowerCase())
+                  transactionContent.toLowerCase().includes(currentTx.paymentRefId.toLowerCase())
                 ) {
                   try {
                     const amountIn = parseFloat(amountInStr);
@@ -160,7 +164,7 @@ export class SubscriptionService {
                         // Cập nhật trạng thái giao dịch thành công và cộng credit
                         await prisma.$transaction([
                           prisma.transaction.update({
-                            where: { id: transaction.id },
+                            where: { id: currentTx.id },
                             data: {
                               status: PaymentStatus.SUCCESS,
                               sepayTransactionId: sepayId.toString(),
@@ -168,28 +172,25 @@ export class SubscriptionService {
                             },
                           }),
                           prisma.user.update({
-                            where: { id: transaction.userId },
+                            where: { id: currentTx.userId },
                             data: {
                               creditsBalance: {
                                 increment:
-                                  transaction.creditsAdded === -1
-                                    ? 999999
-                                    : transaction.creditsAdded,
+                                  currentTx.creditsAdded === -1 ? 999999 : currentTx.creditsAdded,
                               },
                             },
                           }),
                         ]);
 
                         console.log(
-                          `✅ Đã nạp ${transaction.creditsAdded} credits cho user ${transaction.user.email} qua Polling`,
+                          `✅ Đã nạp ${currentTx.creditsAdded} credits cho user ${currentTx.user.email} qua Polling`,
                         );
 
                         // Lấy lại transaction mới nhất để trả về
-                        transaction = await prisma.transaction.findUnique({
-                          where: { id: transaction.id },
+                        return await prisma.transaction.findUnique({
+                          where: { id: currentTx.id },
                           include: { user: true },
                         });
-                        break; // Đã tìm thấy và xử lý, thoát vòng lặp
                       }
                     }
                   } catch (e) {

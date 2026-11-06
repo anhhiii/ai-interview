@@ -226,7 +226,7 @@ const RadarChart = ({ data }: { data: any[] }) => {
               key={`label-${i}`}
               x={x}
               y={y}
-              textAnchor={textAnchor}
+              textAnchor={textAnchor as any}
               dominantBaseline="middle"
               className="text-[11px] font-medium fill-gray-500"
             >
@@ -306,7 +306,7 @@ export default function CVAnalysisResultPage() {
   const [activeTab, setActiveTab] = useState<'overview' | 'skills' | 'recommendations'>('overview');
   
   const { cvs } = useCvs();
-  const selectedCv = cvs.find(c => c.id === cvId);
+  const selectedCv = cvs.find((c: any) => c.id === cvId);
 
   const { data: analysisResponse, isLoading, error } = useQuery({
     queryKey: ['analyze-cv', cvId, id],

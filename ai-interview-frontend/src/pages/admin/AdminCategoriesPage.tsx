@@ -90,8 +90,18 @@ export const AdminCategoriesPage: React.FC = () => {
 
         <div className="space-y-4 pb-20">
           {categoriesTree.length === 0 && (
-            <div className="text-center py-12 bg-white rounded-xl border border-dashed border-border-hairline">
-              <p className="text-text-tertiary">Chưa có danh mục nào. Hãy tạo nhóm nghề đầu tiên!</p>
+            <div className="text-center py-12 bg-white rounded-xl border border-dashed border-border-hairline flex flex-col items-center justify-center gap-4">
+              <div className="size-12 rounded-full bg-primary/10 text-primary flex items-center justify-center">
+                <span className="material-symbols-outlined text-[24px]">category</span>
+              </div>
+              <p className="text-text-tertiary font-medium">Chưa có danh mục nào. Hãy tạo nhóm nghề đầu tiên!</p>
+              <button
+                onClick={handleAddGroup}
+                className="bg-primary text-white px-5 py-2.5 rounded-xl font-bold text-[13px] hover:brightness-110 transition-all shadow-md shadow-primary/20 flex items-center gap-2"
+              >
+                <span className="material-symbols-outlined text-[18px]">add</span>
+                Tạo nhóm nghề đầu tiên
+              </button>
             </div>
           )}
 
@@ -118,7 +128,7 @@ export const AdminCategoriesPage: React.FC = () => {
               </div>
 
               <div className="divide-y divide-border-hairline">
-                {group.children?.map(industry => (
+                {group.children?.map((industry: any) => (
                   <div key={industry.id} className="px-10 py-3 bg-white hover:bg-bg-surface-soft/50 transition-all">
                     <div className="flex justify-between items-center mb-2">
                       <div className="flex items-center gap-2">
@@ -140,7 +150,7 @@ export const AdminCategoriesPage: React.FC = () => {
                     </div>
 
                     <div className="flex flex-wrap gap-2 pl-7">
-                      {industry.children?.map(pos => (
+                      {industry.children?.map((pos: any) => (
                         <div key={pos.id} className="flex items-center gap-2 px-3 py-1 bg-bg-surface border border-border-hairline rounded-full group hover:border-primary transition-all">
                           <span className="text-[12px] text-text-secondary group-hover:text-primary">{pos.name}</span>
                           <div className="flex items-center gap-1">

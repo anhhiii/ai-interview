@@ -1,31 +1,65 @@
+import nodemailer from 'nodemailer';
+import type { Transporter } from 'nodemailer';
 import { verifyAccountTemplate, resetPasswordTemplate } from '../../utils/mail.template';
 import dotenv from 'dotenv';
 dotenv.config();
 
 class MailService {
-  private readonly emailApiUrl = process.env.URL_EMAIL;
+  private transporter: Transporter | null = null;
 
-  private async sendEmail(recipientEmail: string, content: string): Promise<boolean> {
-    try {
-      const url = `${this.emailApiUrl}/api/email/send`;
+  constructor() {
+    const user = process.env.NODEMAILER_EMAIL || process.env.EMAIL_USER;
+    const pass = process.env.NODEMAILER_PASSWORD || process.env.EMAIL_PASS;
 
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ recipientEmail, content }),
+    if (user && pass) {
+      this.transporter = nodemailer.createTransport({
+        service: 'gmail',
+        auth: {
+          user,
+          pass,
+        },
       });
+    }
+  }
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        console.error('❌ Lỗi khi gửi Email:', errorData);
-        return false;
+  private async sendEmail(
+    recipientEmail: string,
+    subject: string,
+    htmlContent: string,
+  ): Promise<boolean> {
+    try {
+      // 1. Gửi qua Nodemailer SMTP nếu có cấu hình
+      if (this.transporter) {
+        const fromEmail = process.env.NODEMAILER_EMAIL || process.env.EMAIL_USER;
+        const info = await this.transporter.sendMail({
+          from: `"AI Interview" <${fromEmail}>`,
+          to: recipientEmail,
+          subject,
+          html: htmlContent,
+        });
+        console.log('✅ Đã gửi Email qua Nodemailer thành công:', info.messageId);
+        return true;
       }
 
-      const data = await response.json();
-      console.log('✅ Đã gửi Email thành công:', data);
-      return true;
+      // 2. Dự phòng: Gửi qua URL_EMAIL API nếu có
+      if (process.env.URL_EMAIL) {
+        const url = `${process.env.URL_EMAIL}/api/email/send`;
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ recipientEmail, subject, content: htmlContent }),
+        });
+
+        if (response.ok) {
+          console.log('✅ Đã gửi Email qua Email API thành công');
+          return true;
+        }
+      }
+
+      console.warn('⚠️ Chưa cấu hình NODEMAILER_EMAIL hoặc NODEMAILER_PASSWORD trong .env');
+      return false;
     } catch (error) {
-      console.error('💥 Lỗi hệ thống khi gửi Email:', error);
+      console.error('💥 Lỗi khi gửi Email:', error);
       return false;
     }
   }
@@ -36,7 +70,7 @@ class MailService {
   async sendVerifyAccountOtp(email: string, otp: string): Promise<boolean> {
     console.log(`📧 Đang gửi OTP xác thực tài khoản tới ${email}...`);
     const content = verifyAccountTemplate(otp);
-    return this.sendEmail(email, content);
+    return this.sendEmail(email, 'Mã xác thực tài khoản - AI Interview', content);
   }
 
   /**
@@ -45,7 +79,7 @@ class MailService {
   async sendResetPasswordOtp(email: string, otp: string): Promise<boolean> {
     console.log(`📧 Đang gửi OTP đặt lại mật khẩu tới ${email}...`);
     const content = resetPasswordTemplate(otp);
-    return this.sendEmail(email, content);
+    return this.sendEmail(email, 'Mã đặt lại mật khẩu - AI Interview', content);
   }
 }
 

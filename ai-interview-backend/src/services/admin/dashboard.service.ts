@@ -31,13 +31,14 @@ export class DashboardService {
         prevStart = now.subtract(2, 'month').startOf('month');
         prevEnd = now.subtract(2, 'month').endOf('month');
         break;
-      case 'custom':
+      case 'custom': {
         start = dayjs(params.startDate).startOf('day');
         end = dayjs(params.endDate).endOf('day');
         const diff = end.diff(start, 'day') + 1;
         prevStart = start.subtract(diff, 'day');
         prevEnd = start.subtract(1, 'millisecond');
         break;
+      }
       default:
         start = now.subtract(6, 'day').startOf('day');
         end = now.endOf('day');

@@ -19,7 +19,7 @@ class NotificationController {
   });
 
   markAsRead = asyncHandler(async (req: Request, res: Response) => {
-    const { id } = req.params;
+    const id = req.params.id as string;
     await this.notificationService.markAsRead(req.user!.id, id);
     sendResponse(res, 200, 'Đã đánh dấu đọc', null);
   });

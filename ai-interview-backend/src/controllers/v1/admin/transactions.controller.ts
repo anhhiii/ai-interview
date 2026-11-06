@@ -62,7 +62,7 @@ class AdminTransactionsController {
    * Admin: Cập nhật trạng thái giao dịch thủ công (Duyệt hoặc Hủy)
    */
   updateStatus = asyncHandler(async (req: Request, res: Response) => {
-    const { id } = req.params;
+    const id = req.params.id as string;
     const { status } = req.body;
 
     if (!status) {
@@ -77,7 +77,7 @@ class AdminTransactionsController {
    * Admin: Xóa vĩnh viễn giao dịch khỏi hệ thống
    */
   delete = asyncHandler(async (req: Request, res: Response) => {
-    const { id } = req.params;
+    const id = req.params.id as string;
     const result = await this.transactionsService.deleteTransaction(id);
     return sendResponse(res, 200, result.message);
   });

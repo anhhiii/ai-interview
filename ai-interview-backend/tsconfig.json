@@ -5,7 +5,9 @@
     "strict": true,
     "esModuleInterop": true,
     "removeComments": true,
+    "skipLibCheck": true,
     "outDir": "./dist",
     "rootDir": "./src"
   },
+  "include": ["src/**/*"]
 }

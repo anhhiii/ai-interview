@@ -30,7 +30,7 @@ export const JobCategoryModal: React.FC<JobCategoryModalProps> = ({
   // Lấy danh sách Vị trí thuộc Ngành nghề đang chọn
   const positions = useMemo(() => {
     if (!selectedIndustryId) return [];
-    const industry = industries.find(i => i.id === selectedIndustryId);
+    const industry = industries.find((i: any) => i.id === selectedIndustryId);
     return industry?.children || [];
   }, [selectedIndustryId, industries]);
 
@@ -111,7 +111,7 @@ export const JobCategoryModal: React.FC<JobCategoryModalProps> = ({
                 </div>
               ) : (
                 <div className="space-y-0.5">
-                  {industries.map((industry) => (
+                  {industries.map((industry: any) => (
                     <div 
                       key={industry.id}
                       onClick={() => setSelectedIndustryId(industry.id)}
@@ -147,7 +147,7 @@ export const JobCategoryModal: React.FC<JobCategoryModalProps> = ({
                 </div>
               ) : (
                 <div className="space-y-0.5">
-                  {positions.map((pos) => (
+                  {positions.map((pos: any) => (
                     <div 
                       key={pos.id}
                       onClick={() => toggleCheck(pos.id)}

@@ -26,8 +26,9 @@ export const AdminPackagesPage: React.FC = () => {
   const fetchPackages = async () => {
     setIsLoading(true);
     try {
-      const response = await subscriptionApi.adminGetPackages();
-      setPackages(response.data);
+      const response: any = await subscriptionApi.adminGetPackages();
+      const list = Array.isArray(response?.data) ? response.data : (Array.isArray(response) ? response : []);
+      setPackages(list);
     } catch (error) {
       toast.error('Không thể tải danh sách gói dịch vụ');
     } finally {
@@ -151,9 +152,16 @@ export const AdminPackagesPage: React.FC = () => {
             ))}
           </div>
         ) : packages.length === 0 ? (
-          <div className="py-20 text-center bg-white rounded-2xl border border-dashed border-gray-200">
-            <span className="material-symbols-outlined text-[48px] text-gray-300 mb-2">inventory_2</span>
-            <p className="text-text-tertiary">Chưa có gói dịch vụ nào. Hãy nhấn "Thêm gói mới"!</p>
+          <div className="py-20 text-center bg-white rounded-2xl border border-dashed border-gray-200 flex flex-col items-center justify-center gap-4">
+            <span className="material-symbols-outlined text-[48px] text-gray-300">inventory_2</span>
+            <p className="text-text-tertiary font-medium">Chưa có gói dịch vụ nào. Hãy tạo gói đầu tiên!</p>
+            <button
+              onClick={openAddModal}
+              className="bg-primary text-white px-5 py-2.5 rounded-xl font-bold text-[13px] hover:brightness-110 transition-all shadow-md shadow-primary/20 flex items-center gap-2"
+            >
+              <span className="material-symbols-outlined text-[18px]">add</span>
+              Tạo gói dịch vụ đầu tiên
+            </button>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

@@ -1,0 +1,36 @@
+services:
+  backend:
+    build:
+      context: ./ai-interview-backend
+      dockerfile: Dockerfile
+    container_name: ai_interview_backend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    env_file:
+      - ./ai-interview-backend/.env
+    environment:
+      - PORT=3000
+      - FRONTEND_URL=http://localhost
+    networks:
+      - app-network
+
+  frontend:
+    build:
+      context: ./ai-interview-frontend
+      dockerfile: Dockerfile
+      args:
+        - VITE_API_URL=/api/v1
+    container_name: ai_interview_frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
+

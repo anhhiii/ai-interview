@@ -12,7 +12,7 @@ export const notificationAdminController = {
 
     const result = await notificationAdminService.getAllNotifications(
       page ? parseInt(page as string) : 1,
-      limit ? parseInt(limit as string) : 20
+      limit ? parseInt(limit as string) : 20,
     );
 
     return sendResponse(res, 200, 'Lấy danh sách thông báo thành công', result);
@@ -31,7 +31,7 @@ export const notificationAdminController = {
       type as NotificationType,
       title,
       message,
-      link
+      link,
     );
 
     return sendResponse(res, 201, 'Gửi thông báo thành công', notification);
@@ -39,13 +39,13 @@ export const notificationAdminController = {
 
   // 3. Xóa thông báo
   delete: asyncHandler(async (req: Request, res: Response) => {
-    const { id } = req.params;
+    const id = req.params.id as string;
     if (!id) {
       return sendResponse(res, 400, 'Thiếu ID thông báo', null);
     }
 
     await notificationAdminService.deleteNotification(id);
-    
+
     return sendResponse(res, 200, 'Đã thu hồi thông báo', null);
   }),
 };

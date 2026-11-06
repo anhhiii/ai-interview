@@ -91,6 +91,18 @@ export const Header: React.FC<HeaderProps> = ({ hideSearch = false }) => {
 
        
 
+        {/* Admin Switch Button */}
+        {user?.role === 'ADMIN' && (
+          <Link
+            to="/admin"
+            className="flex items-center gap-1.5 px-3.5 py-2 bg-black text-white hover:bg-gray-800 rounded-xl text-xs font-bold transition-all shadow-sm shrink-0 mr-1"
+            title="Quay lại trang quản trị"
+          >
+            <span className="material-symbols-outlined text-[16px]">admin_panel_settings</span>
+            <span>Admin Panel</span>
+          </Link>
+        )}
+
         {/* Notifications */}
         <NotificationDropdown />
 

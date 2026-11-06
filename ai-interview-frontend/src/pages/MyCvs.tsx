@@ -22,7 +22,7 @@ const MyCvs: React.FC = () => {
 
   const defaultLayoutPluginInstance = defaultLayoutPlugin();
 
-  const filteredCvs = cvs.filter(cv => 
+  const filteredCvs = cvs.filter((cv: any) => 
     cv.title.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
@@ -35,7 +35,7 @@ const MyCvs: React.FC = () => {
     }
   }, [filteredCvs, selectedCvId]);
 
-  const selectedCv = cvs.find(cv => cv.id === selectedCvId);
+  const selectedCv = cvs.find((cv: any) => cv.id === selectedCvId);
 
   return (
     <MainLayout maxWidth="1600px" fullHeight={true} className="px-4 lg:px-8 py-6 flex flex-col">
@@ -83,7 +83,7 @@ const MyCvs: React.FC = () => {
                   <p className="text-gray-500 font-medium italic text-sm">Đang tải danh sách...</p>
                 </div>
               ) : filteredCvs.length > 0 ? (
-                filteredCvs.map(cv => (
+                filteredCvs.map((cv: any) => (
                   <div 
                     key={cv.id} 
                     onClick={() => setSelectedCvId(cv.id)}

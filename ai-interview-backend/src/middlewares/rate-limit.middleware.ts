@@ -47,9 +47,29 @@ export const otpLimiter = rateLimit({
 export const chatRateLimiter = rateLimit({
   windowMs: 10 * 1000, // 10 giây
   max: 3,
+  keyGenerator: (req) => (req as any).user?.id || req.ip || 'unknown',
+  validate: { keyGeneratorIpFallback: false },
   message: {
     success: false,
     error: 'Bạn đang gửi tin nhắn quá nhanh. Vui lòng chờ một chút!',
   },
   standardHeaders: true,
+  legacyHeaders: false,
+});
+
+/**
+ * Giới hạn cho các tác vụ AI nặng (Tạo phòng, Phân tích CV, Nộp kết quả)
+ * 30 lượt / 5 phút trên mỗi User/IP
+ */
+export const aiHeavyLimiter = rateLimit({
+  windowMs: 5 * 60 * 1000, // 5 phút
+  max: 30,
+  keyGenerator: (req) => (req as any).user?.id || req.ip || 'unknown',
+  validate: { keyGeneratorIpFallback: false },
+  message: {
+    success: false,
+    error: 'Bạn đã thực hiện quá nhiều thao tác AI. Vui lòng thử lại sau 5 phút.',
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
 });

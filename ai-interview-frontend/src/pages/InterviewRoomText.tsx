@@ -88,7 +88,7 @@ const InterviewRoomTextPage: React.FC = () => {
     if (serverMessages && serverMessages.length > 0) {
       // Map định dạng từ API trả về sang định dạng UI đang dùng
       const mappedMessages = serverMessages.map((msg: any) => ({
-        role: msg.role === 'AI' ? 'bot' : 'user',
+        role: (msg.role === 'AI' ? 'bot' : 'user') as 'bot' | 'user',
         content: msg.content,
         time: new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         isQuestion: msg.role === 'AI' && !msg.isFollowUp,

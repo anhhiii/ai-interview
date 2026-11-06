@@ -36,7 +36,7 @@ class SubscriptionController {
    * Lấy trạng thái của một giao dịch chuyển khoản phục vụ Polling
    */
   getTransactionStatus = asyncHandler(async (req: Request, res: Response) => {
-    const { id } = req.params;
+    const id = req.params.id as string;
     const userId = (req as any).user.id;
 
     const transaction = await this.subscriptionService.getTransactionByIdAndUser(id, userId);

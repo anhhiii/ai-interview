@@ -73,14 +73,20 @@ export class CvOptimizationService {
     // 2. Chạy Puppeteer để render
     const browser = await puppeteer.launch({
       headless: true,
-      args: ['--no-sandbox', '--disable-setuid-sandbox'],
+      executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || undefined,
+      args: [
+        '--no-sandbox',
+        '--disable-setuid-sandbox',
+        '--disable-dev-shm-usage',
+        '--disable-gpu',
+      ],
     });
 
     try {
       const page = await browser.newPage();
 
       // Đặt content và chờ mạng tĩnh để Tailwind CDN render
-      await page.setContent(html, { waitUntil: 'networkidle0' });
+      await page.setContent(html, { waitUntil: 'load' });
 
       // Xuất PDF
       const pdfBuffer = await page.pdf({
