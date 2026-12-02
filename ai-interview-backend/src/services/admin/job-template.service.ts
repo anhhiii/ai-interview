@@ -44,8 +44,27 @@ export class JobTemplateService {
     }
 
     if (categoryIds && categoryIds.length > 0) {
+      const childCategories = await prisma.jobCategory.findMany({
+        where: { parentId: { in: categoryIds } },
+        select: { id: true },
+      });
+      const childIds = childCategories.map((c) => c.id);
+
+      const grandChildCategories =
+        childIds.length > 0
+          ? await prisma.jobCategory.findMany({
+              where: { parentId: { in: childIds } },
+              select: { id: true },
+            })
+          : [];
+      const grandChildIds = grandChildCategories.map((c) => c.id);
+
+      const expandedCategoryIds = Array.from(
+        new Set([...categoryIds, ...childIds, ...grandChildIds]),
+      );
+
       where.AND.push({
-        categoryId: { in: categoryIds },
+        categoryId: { in: expandedCategoryIds },
       });
     }
 

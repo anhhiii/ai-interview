@@ -12,6 +12,7 @@ import { authLimiter, otpLimiter } from '../../../middlewares/rate-limit.middlew
 const router: Router = express.Router();
 
 router.post('/login', validate(loginSchema), authController.login);
+router.post('/google', authLimiter, authController.googleLogin);
 router.post('/logout', authController.logout);
 router.post('/refresh', authController.refreshToken);
 router.post('/register', otpLimiter, validate(registerSchema), authController.register);

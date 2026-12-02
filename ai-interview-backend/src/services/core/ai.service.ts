@@ -30,7 +30,139 @@ import {
 } from '../../prompts/submit-interview-result.prompt';
 import { AppException } from '../../exceptions';
 
+const isOverloadedOrRateLimited = (error: any): boolean => {
+  const status = error?.status || error?.code || error?.statusCode;
+  const message = error?.message || '';
+  return (
+    status === 503 ||
+    status === 429 ||
+    status === 'UNAVAILABLE' ||
+    message.includes('503') ||
+    message.includes('high demand') ||
+    message.includes('UNAVAILABLE') ||
+    message.includes('Resource has been exhausted')
+  );
+};
+
+const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
 export class AiService {
+  private async generateWithFallback(
+    params: {
+      contents: any;
+      config: any;
+    },
+    preferredModel: string = AI_MODEL_CONFIG.model,
+  ) {
+    const modelsToTry = [
+      preferredModel,
+      ...(preferredModel !== AI_MODEL_CONFIG.fallbackModel ? [AI_MODEL_CONFIG.fallbackModel] : []),
+    ];
+
+    let lastError: any = null;
+
+    for (const model of modelsToTry) {
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        try {
+          return await ai.models.generateContent({
+            model,
+            contents: params.contents,
+            config: params.config,
+          });
+        } catch (error: any) {
+          lastError = error;
+          if (
+            error?.status === 404 ||
+            error?.message?.includes('no longer available') ||
+            error?.message?.includes('NOT_FOUND')
+          ) {
+            console.warn(
+              `⚠️ [Gemini API] Model "${model}" không còn khả dụng (404/Retired). Đang chuyển sang model tiếp theo...`,
+            );
+            break;
+          }
+          if (isOverloadedOrRateLimited(error)) {
+            console.warn(
+              `⚠️ [Gemini API] Model "${model}" quá tải (503/429) ở lần thử ${attempt}. ${
+                attempt < 2
+                  ? 'Đang thử lại sau 1.5s...'
+                  : model !== modelsToTry[modelsToTry.length - 1]
+                    ? `Tự động chuyển sang fallback model "${AI_MODEL_CONFIG.fallbackModel}"...`
+                    : ''
+              }`,
+            );
+            if (attempt < 2) {
+              await delay(1500);
+              continue;
+            }
+          } else {
+            throw error;
+          }
+        }
+      }
+    }
+
+    throw lastError;
+  }
+
+  private async generateStreamWithFallback(
+    params: {
+      contents: any;
+      config: any;
+    },
+    preferredModel: string = AI_MODEL_CONFIG.model,
+  ) {
+    const modelsToTry = [
+      preferredModel,
+      ...(preferredModel !== AI_MODEL_CONFIG.fallbackModel ? [AI_MODEL_CONFIG.fallbackModel] : []),
+    ];
+
+    let lastError: any = null;
+
+    for (const model of modelsToTry) {
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        try {
+          return await ai.models.generateContentStream({
+            model,
+            contents: params.contents,
+            config: params.config,
+          });
+        } catch (error: any) {
+          lastError = error;
+          if (
+            error?.status === 404 ||
+            error?.message?.includes('no longer available') ||
+            error?.message?.includes('NOT_FOUND')
+          ) {
+            console.warn(
+              `⚠️ [Gemini API] Model "${model}" không còn khả dụng (404/Retired). Đang chuyển sang model tiếp theo...`,
+            );
+            break;
+          }
+          if (isOverloadedOrRateLimited(error)) {
+            console.warn(
+              `⚠️ [Gemini API Stream] Model "${model}" quá tải (503/429) ở lần thử ${attempt}. ${
+                attempt < 2
+                  ? 'Đang thử lại sau 1.5s...'
+                  : model !== modelsToTry[modelsToTry.length - 1]
+                    ? `Tự động chuyển sang fallback model "${AI_MODEL_CONFIG.fallbackModel}"...`
+                    : ''
+              }`,
+            );
+            if (attempt < 2) {
+              await delay(1500);
+              continue;
+            }
+          } else {
+            throw error;
+          }
+        }
+      }
+    }
+
+    throw lastError;
+  }
+
   async transcribeAudio(
     audioBuffer: Buffer,
     mimeType: string,
@@ -38,28 +170,30 @@ export class AiService {
   ): Promise<string> {
     const langStr = language === InterviewLanguage.ENGLISH ? 'Tiếng Anh' : 'Tiếng Việt';
     try {
-      const response = await ai.models.generateContent({
-        model: 'gemini-2.5-flash',
-        contents: [
-          {
-            role: 'user',
-            parts: [
-              {
-                inlineData: {
-                  data: audioBuffer.toString('base64'),
-                  mimeType,
+      const response = await this.generateWithFallback(
+        {
+          contents: [
+            {
+              role: 'user',
+              parts: [
+                {
+                  inlineData: {
+                    data: audioBuffer.toString('base64'),
+                    mimeType,
+                  },
                 },
-              },
-              {
-                text: `Bạn là một chuyên gia nhận diện giọng nói. Ngôn ngữ của đoạn hội thoại này là: ${langStr}. Hãy chuyển đổi đoạn âm thanh này thành văn bản một cách chính xác nhất. Chỉ trả về văn bản được nói, không thêm bất kỳ nhận xét, chú thích hay văn bản nào khác. Nếu không nghe rõ, hãy trả về rỗng.`,
-              },
-            ],
+                {
+                  text: `Bạn là một chuyên gia nhận diện giọng nói. Ngôn ngữ của đoạn hội thoại này là: ${langStr}. Hãy chuyển đổi đoạn âm thanh này thành văn bản một cách chính xác nhất. Chỉ trả về văn bản được nói, không thêm bất kỳ nhận xét, chú thích hay văn bản nào khác. Nếu không nghe rõ, hãy trả về rỗng.`,
+                },
+              ],
+            },
+          ],
+          config: {
+            temperature: 0.1, // Low temperature for factual transcription
           },
-        ],
-        config: {
-          temperature: 0.1, // Low temperature for factual transcription
         },
-      });
+        AI_MODEL_CONFIG.model,
+      );
 
       return response.text?.trim() || '';
     } catch (error) {
@@ -72,8 +206,7 @@ export class AiService {
     try {
       const userPrompt = getCVAnalysisUserPrompt(cvContent, jobDescription);
 
-      const response = await ai.models.generateContent({
-        model: AI_MODEL_CONFIG.model,
+      const response = await this.generateWithFallback({
         contents: userPrompt,
         config: {
           ...AI_MODEL_CONFIG.config,
@@ -100,8 +233,7 @@ export class AiService {
         improvementSuggestions,
       );
 
-      const response = await ai.models.generateContent({
-        model: AI_MODEL_CONFIG.model,
+      const response = await this.generateWithFallback({
         contents: userPrompt,
         config: {
           ...AI_MODEL_CONFIG.config,
@@ -124,8 +256,7 @@ export class AiService {
     try {
       const userPrompt = getCreateQuestionsUserPrompt(input);
 
-      const response = await ai.models.generateContent({
-        model: AI_MODEL_CONFIG.model,
+      const response = await this.generateWithFallback({
         contents: userPrompt,
         config: {
           ...AI_MODEL_CONFIG.config,
@@ -154,15 +285,45 @@ export class AiService {
   }
 
   async chatInterview(input: InterviewChatInput, onStream?: (text: string) => void) {
+    const systemInstruction = getInterviewChatSystemPrompt(input);
+    const userPrompt = getInterviewChatUserPrompt(input);
+
+    // 1. Nếu không có callback onStream (ví dụ khi khởi động phiên startInterviewSession),
+    // dùng non-streaming để tối ưu tốc độ, độ ổn định và loại bỏ hoàn toàn lỗi SSE buffer của SDK.
+    if (!onStream) {
+      try {
+        const response = await this.generateWithFallback({
+          contents: userPrompt,
+          config: {
+            ...AI_MODEL_CONFIG.config,
+            systemInstruction,
+            responseSchema: INTERVIEW_CHAT_RESPONSE_SCHEMA,
+          },
+        });
+
+        if (!response.text) {
+          throw new Error('AI không phản hồi dữ liệu hội thoại phỏng vấn.');
+        }
+
+        const parsed = JSON.parse(response.text) as {
+          reply: string;
+          suggestedAction: 'CONTINUE' | 'TRANSITION' | 'FINISH';
+        };
+
+        if (!parsed.reply || !parsed.suggestedAction) {
+          throw new Error('Cấu trúc phản hồi chat từ AI không đúng định dạng mong muốn.');
+        }
+
+        return parsed;
+      } catch (error: any) {
+        console.error('Lỗi khi gọi AI chat phỏng vấn (non-stream):', error);
+        throw new (Error as any)('Lỗi khi kết nối với bộ não AI.', { cause: error });
+      }
+    }
+
+    // 2. Khi có onStream, thực hiện streaming và bọc try-catch phòng trường hợp stream đứt quãng
     try {
-      // System prompt: static context (CV, JD, session config, persona)
-      const systemInstruction = getInterviewChatSystemPrompt(input);
-
-      // User prompt: dynamic per-turn data (current question, history, user response)
-      const userPrompt = getInterviewChatUserPrompt(input);
-
-      const responseStream = await ai.models.generateContentStream({
-        model: AI_MODEL_CONFIG.model,
+      const responseStream = await this.generateStreamWithFallback({
         contents: userPrompt,
         config: {
           ...AI_MODEL_CONFIG.config,
@@ -174,21 +335,18 @@ export class AiService {
       let fullText = '';
       let lastExtractedReply = '';
 
-      for await (const chunk of responseStream) {
-        if (chunk.text) {
-          fullText += chunk.text;
-          if (onStream) {
+      try {
+        for await (const chunk of responseStream) {
+          if (chunk.text) {
+            fullText += chunk.text;
             // Regex bóc tách chữ nằm trong field "reply": "..."
-            // Hỗ trợ bắt chuỗi kể cả khi chưa có dấu ngoặc kép đóng (vì đang stream)
             const match = fullText.match(/"reply"\s*:\s*"((?:\\.|[^"\\])*)"?/);
             if (match && match[1]) {
-              // Xử lý unescape các ký tự đặc biệt trong chuỗi JSON thô
               const currentReply = match[1]
                 .replace(/\\n/g, '\n')
                 .replace(/\\"/g, '"')
                 .replace(/\\\\/g, '\\');
 
-              // Chỉ gửi xuống khi có sự thay đổi
               if (currentReply !== lastExtractedReply) {
                 lastExtractedReply = currentReply;
                 onStream(currentReply);
@@ -196,24 +354,54 @@ export class AiService {
             }
           }
         }
+      } catch (streamErr: any) {
+        console.warn('⚠️ [Stream Warning] Quá trình stream gặp cảnh báo:', streamErr?.message);
       }
 
-      if (!fullText) {
+      // Nếu đã gom được fullText và parse thành công
+      if (fullText) {
+        try {
+          const parsed = JSON.parse(fullText) as {
+            reply: string;
+            suggestedAction: 'CONTINUE' | 'TRANSITION' | 'FINISH';
+          };
+          if (parsed.reply && parsed.suggestedAction) {
+            return parsed;
+          }
+        } catch {
+          // fullText chưa hoàn thiện JSON
+        }
+      }
+
+      // Fallback sang non-streaming nếu stream bị đứt quãng giữa chừng
+      console.warn(
+        '⚠️ [Stream Fallback] Tự động chuyển sang non-streaming để hoàn tất câu trả lời...',
+      );
+      const fallbackResponse = await this.generateWithFallback({
+        contents: userPrompt,
+        config: {
+          ...AI_MODEL_CONFIG.config,
+          systemInstruction,
+          responseSchema: INTERVIEW_CHAT_RESPONSE_SCHEMA,
+        },
+      });
+
+      if (!fallbackResponse.text) {
         throw new Error('AI không phản hồi dữ liệu hội thoại phỏng vấn.');
       }
 
-      const parsed = JSON.parse(fullText) as {
+      const parsedFallback = JSON.parse(fallbackResponse.text) as {
         reply: string;
         suggestedAction: 'CONTINUE' | 'TRANSITION' | 'FINISH';
       };
 
-      if (!parsed.reply || !parsed.suggestedAction) {
-        throw new Error('Cấu trúc phản hồi chat từ AI không đúng định dạng mong muốn.');
+      if (parsedFallback.reply) {
+        onStream(parsedFallback.reply);
       }
 
-      return parsed;
+      return parsedFallback;
     } catch (error: any) {
-      console.error('Lỗi khi gọi AI chat phỏng vấn:', error);
+      console.error('Lỗi khi gọi AI chat phỏng vấn (stream):', error);
       throw new (Error as any)('Lỗi khi kết nối với bộ não AI.', { cause: error });
     }
   }
@@ -222,8 +410,7 @@ export class AiService {
       const systemInstruction = getSubmitInterviewResultSystemPrompt(input);
       const userPrompt = getSubmitInterviewResultUserPrompt(input);
 
-      const response = await ai.models.generateContent({
-        model: AI_MODEL_CONFIG.model,
+      const response = await this.generateWithFallback({
         contents: userPrompt,
         config: {
           ...AI_MODEL_CONFIG.config,

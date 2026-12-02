@@ -574,11 +574,19 @@ const InterviewSetupPage: React.FC = () => {
                         {personas.map((p) => {
                           const isActive = formData.persona === p.id;
                           return (
-                            <button
+                            <div
                               key={p.id}
+                              role="button"
+                              tabIndex={0}
                               onClick={() => setFormData({ ...formData, persona: p.id })}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                  e.preventDefault();
+                                  setFormData({ ...formData, persona: p.id });
+                                }
+                              }}
                               className={cn(
-                                "flex flex-col p-2 rounded-3xl border-2 transition-all relative group overflow-hidden h-full",
+                                "flex flex-col p-2 rounded-3xl border-2 transition-all relative group overflow-hidden h-full cursor-pointer text-left",
                                 isActive
                                   ? "border-primary bg-primary/[0.02] shadow-lg shadow-primary/5"
                                   : "border-gray-50 bg-gray-50/50 hover:border-gray-100 hover:bg-white"
@@ -619,7 +627,7 @@ const InterviewSetupPage: React.FC = () => {
                               <div className="px-3 pb-4">
                                 <p className="text-[11px] text-gray-500 leading-relaxed text-left line-clamp-2">{p.desc}</p>
                               </div>
-                            </button>
+                            </div>
                           );
                         })}
                       </div>

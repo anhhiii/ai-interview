@@ -27,6 +27,11 @@ export default defineConfig([
   },
   // Thêm rule về style code cho đẹp
   {
+    files: ['**/*.{ts,tsx}'],
+    plugins: {
+      '@typescript-eslint': tseslint.plugin,
+      'react-hooks': reactHooks,
+    },
     rules: {
       // Quy tắc về khoảng trắng
       indent: ['error', 2],
@@ -51,7 +56,7 @@ export default defineConfig([
       ],
 
       // Quy tắc về react component (tên class phải viết hoa chữ cái đầu)
-      'react/jsx-pascal-case': 'error',
+      // 'react/jsx-pascal-case': 'error', // Bỏ qua vì chưa cài eslint-plugin-react
 
       // Quy tắc về react hooks
       'react-hooks/rules-of-hooks': 'error',

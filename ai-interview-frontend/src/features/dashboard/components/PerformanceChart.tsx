@@ -18,8 +18,12 @@ export const PerformanceChart: React.FC<PerformanceChartProps> = ({ data: propDa
   const usableHeight = height - padding * 2;
   
   const points = data.map((d, i) => {
-    const x = padding + (i / (data.length - 1)) * usableWidth;
-    const y = height - (padding + (d / 100) * usableHeight);
+    const x =
+      data.length === 1
+        ? padding + usableWidth / 2
+        : padding + (i / (data.length - 1)) * usableWidth;
+    const safeScore = Number(d) || 0;
+    const y = height - (padding + (safeScore / 100) * usableHeight);
     return { x, y };
   });
   

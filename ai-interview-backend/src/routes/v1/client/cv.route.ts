@@ -11,4 +11,7 @@ router.post('/upload', auth, upload.single('file'), userController.uploadCv);
 // Lấy danh sách CV của tôi
 router.get('/my-cvs', auth, userController.getMyCvs);
 
+// Xóa CV của tôi
+router.delete('/:id', auth, userController.deleteCv);
+
 export default router;

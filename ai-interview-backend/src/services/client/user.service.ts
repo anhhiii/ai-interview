@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import { PDFParse } from 'pdf-parse';
 import prisma from '../../config/prisma';
 import { uploadService, UploadService } from '../../shared/services/upload.service';
+import { NotFoundException } from '../../exceptions';
 
 /**
  * UserService hợp nhất từ ProfileService và CvService.
@@ -99,6 +100,18 @@ export class UserService {
     return await this._prisma.userCv.findMany({
       where: { userId },
       orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  async deleteCv(userId: string, cvId: string) {
+    const cv = await this._prisma.userCv.findFirst({
+      where: { id: cvId, userId },
+    });
+    if (!cv) {
+      throw new NotFoundException('Không tìm thấy CV hoặc bạn không có quyền xóa');
+    }
+    return await this._prisma.userCv.delete({
+      where: { id: cvId },
     });
   }
 

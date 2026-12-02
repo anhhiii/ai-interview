@@ -69,14 +69,38 @@ const InterviewRoomVideoPage: React.FC = () => {
   const audioChunksRef = useRef<BlobPart[]>([]);
   const streamRef = useRef<MediaStream | null>(null);
 
+  const speakWithWebSpeech = (text: string) => {
+    if (!text || !('speechSynthesis' in window)) {
+      setIsSpeaking(false);
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    // Tự động nhận diện tiếng Việt nếu có dấu, ngược lại dùng en-US
+    const hasVietnamese = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(text);
+    utterance.lang = hasVietnamese ? 'vi-VN' : 'en-US';
+    utterance.onend = () => setIsSpeaking(false);
+    utterance.onerror = () => setIsSpeaking(false);
+    setIsSpeaking(true);
+    window.speechSynthesis.speak(utterance);
+  };
+
   // Mở luồng Media khi Component mount hoặc isVideoOn thay đổi
   useEffect(() => {
     const initMedia = async () => {
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: true,
-          audio: true, // Lấy luôn Audio để ghi âm
-        });
+        let stream: MediaStream;
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: true,
+            audio: true, // Lấy luôn Audio để ghi âm
+          });
+        } catch (videoErr) {
+          console.warn("Không thể mở camera, thử chỉ mở micro:", videoErr);
+          stream = await navigator.mediaDevices.getUserMedia({
+            audio: true,
+          });
+        }
         streamRef.current = stream;
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
@@ -169,15 +193,17 @@ const InterviewRoomVideoPage: React.FC = () => {
               
               setMessages(prev => [...prev, userMsg, aiMsg]);
 
-              // Phát lại audio từ AI
+              // Phát lại audio từ AI (fallback sang Web Speech API nếu Backend không trả về audioBase64)
               if (data.audioBase64) {
                 setIsSpeaking(true);
                 const audio = new Audio(`data:audio/mp3;base64,${data.audioBase64}`);
                 audio.onended = () => setIsSpeaking(false);
                 audio.play().catch(e => {
-                  console.error("Lỗi phát audio:", e);
-                  setIsSpeaking(false);
+                  console.error("Lỗi phát audio, chuyển sang Web Speech:", e);
+                  speakWithWebSpeech(aiMsg.content);
                 });
+              } else if (aiMsg.content) {
+                speakWithWebSpeech(aiMsg.content);
               }
             }
           }
@@ -227,25 +253,25 @@ const InterviewRoomVideoPage: React.FC = () => {
             setMessages(chatHistory);
             
             // Tìm câu nói gần nhất của AI để phát âm thanh
-            // const lastAiMessage = chatHistory.filter((m: any) => m.role === 'bot').pop();
-            // if (lastAiMessage && lastAiMessage.content) {
-            //   setIsSpeaking(true);
-            //   interviewAiApi.synthesizeSpeech(lastAiMessage.content).then((ttsRes) => {
-            //     if (ttsRes.audioBase64) {
-            //       const audio = new Audio(`data:audio/mp3;base64,${ttsRes.audioBase64}`);
-            //       audio.onended = () => setIsSpeaking(false);
-            //       audio.play().catch(e => {
-            //         console.error("Lỗi phát âm thanh (có thể do trình duyệt chặn autoplay):", e);
-            //         setIsSpeaking(false);
-            //       });
-            //     } else {
-            //       setIsSpeaking(false);
-            //     }
-            //   }).catch(e => {
-            //     console.error("Lỗi gọi API TTS:", e);
-            //     setIsSpeaking(false);
-            //   });
-            // }
+            const lastAiMessage = chatHistory.filter((m: any) => m.role === 'bot').pop();
+            if (lastAiMessage && lastAiMessage.content) {
+              setIsSpeaking(true);
+              interviewAiApi.synthesizeSpeech(lastAiMessage.content).then((ttsRes) => {
+                if (ttsRes.audioBase64) {
+                  const audio = new Audio(`data:audio/mp3;base64,${ttsRes.audioBase64}`);
+                  audio.onended = () => setIsSpeaking(false);
+                  audio.play().catch(e => {
+                    console.error("Lỗi phát âm thanh, chuyển sang Web Speech:", e);
+                    speakWithWebSpeech(lastAiMessage.content);
+                  });
+                } else {
+                  speakWithWebSpeech(lastAiMessage.content);
+                }
+              }).catch(e => {
+                console.error("Lỗi gọi API TTS, chuyển sang Web Speech:", e);
+                speakWithWebSpeech(lastAiMessage.content);
+              });
+            }
           }
           
         }

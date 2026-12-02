@@ -15,7 +15,7 @@ import '@react-pdf-viewer/core/lib/styles/index.css';
 import '@react-pdf-viewer/default-layout/lib/styles/index.css';
 
 const MyCvs: React.FC = () => {
-  const { cvs, isLoading, refetch } = useCvs();
+  const { cvs, isLoading, deleteCv } = useCvs();
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCvId, setSelectedCvId] = useState<string | null>(null);
@@ -110,9 +110,14 @@ const MyCvs: React.FC = () => {
                         <button 
                           className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all"
                           title="Xóa CV"
-                          onClick={(e) => {
+                          onClick={async (e) => {
                             e.stopPropagation();
-                            // Add delete logic here
+                            if (window.confirm(`Bạn có chắc chắn muốn xóa CV "${cv.title}"?`)) {
+                              await deleteCv(cv.id);
+                              if (selectedCvId === cv.id) {
+                                setSelectedCvId(null);
+                              }
+                            }
                           }}
                         >
                           <Trash2 size={16} />

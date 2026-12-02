@@ -18,6 +18,12 @@ export const authApi = {
     apiClient.post<any, LoginResponse>("/auth/login", data),
 
   /**
+   * Đăng nhập bằng Google
+   */
+  googleLogin: (credential: string) =>
+    apiClient.post<any, LoginResponse>("/auth/google", { credential }),
+
+  /**
    * Đăng ký tài khoản mới
    */
   register: (data: RegisterRequest) =>

@@ -1,9 +1,12 @@
 import prisma from '../../config/prisma';
 import bcrypt from 'bcryptjs';
+import { OAuth2Client } from 'google-auth-library';
 import { BadRequestException, UnauthorizedException, NotFoundException } from '../../exceptions';
 
 import { mailService as _mailService, MailService } from '../../shared/services/mail.service';
-import { UserStatus } from '@prisma/client';
+import { Provider, UserStatus } from '@prisma/client';
+
+const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 export class AuthService {
   constructor(private readonly mailService: MailService) {}
@@ -155,6 +158,56 @@ export class AuthService {
     });
 
     return true;
+  }
+
+  async googleLogin(credential: string) {
+    if (!credential) {
+      throw new BadRequestException('Thiếu Google credential token');
+    }
+    if (!process.env.GOOGLE_CLIENT_ID) {
+      throw new BadRequestException('Chưa cấu hình GOOGLE_CLIENT_ID trên server');
+    }
+
+    const ticket = await googleClient.verifyIdToken({
+      idToken: credential,
+      audience: process.env.GOOGLE_CLIENT_ID,
+    });
+    const payload = ticket.getPayload();
+
+    if (!payload || !payload.email) {
+      throw new UnauthorizedException('Không thể xác thực tài khoản Google');
+    }
+
+    let user = await this.findUserByEmail(payload.email);
+
+    if (!user) {
+      user = await prisma.user.create({
+        data: {
+          email: payload.email,
+          fullName: payload.name || payload.email.split('@')[0],
+          avatarUrl: payload.picture || null,
+          provider: Provider.GOOGLE,
+          googleId: payload.sub,
+          emailVerifiedAt: new Date(),
+        },
+      });
+    } else {
+      if (user.status === UserStatus.INACTIVE) {
+        throw new UnauthorizedException('Tài khoản của bạn đã bị khóa');
+      }
+      if (!user.googleId || !user.emailVerifiedAt) {
+        user = await prisma.user.update({
+          where: { id: user.id },
+          data: {
+            googleId: user.googleId || payload.sub,
+            emailVerifiedAt: user.emailVerifiedAt || new Date(),
+            avatarUrl: user.avatarUrl || payload.picture || null,
+          },
+        });
+      }
+    }
+
+    return user;
   }
 }
 
