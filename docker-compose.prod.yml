@@ -9,7 +9,8 @@ services:
       - .env
     environment:
       - PORT=3000
-      - FRONTEND_URL=http://localhost
+      # - FRONTEND_URL=http://localhost
+      - FRONTEND_URL=http://13.210.196.254
     networks:
       - app-network
 
@@ -27,4 +28,3 @@ services:
 networks:
   app-network:
     driver: bridge
-

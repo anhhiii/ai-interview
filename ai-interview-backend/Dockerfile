@@ -49,8 +49,9 @@ ENV PORT=3000
 COPY package*.json ./
 COPY prisma ./prisma/
 
-# Cài đặt production dependencies & generate Prisma runtime client
-RUN npm ci --only=production && npx prisma generate
+# Cài đặt production dependencies & copy Prisma runtime client từ builder
+RUN npm ci --omit=dev
+COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
 
 # Copy code JavaScript đã build từ builder
 COPY --from=builder /app/dist ./dist
