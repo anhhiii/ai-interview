@@ -29,6 +29,14 @@ export const cvApi = {
   },
 
   /**
+   * Xóa CV
+   */
+  deleteCv: async (cvId: string): Promise<any> => {
+    const response = await apiClient.delete<any, { success: boolean; data: any }>(`/cvs/${cvId}`);
+    return response.data;
+  },
+
+  /**
    * Phân tích CV với Job Template
    */
   analyzeCv: async (cvId: string, jobDescriptionId: string): Promise<any> => {

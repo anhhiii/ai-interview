@@ -34,6 +34,24 @@ export const useAuth = () => {
   });
 
   /**
+   * Hook Đăng nhập Google
+   */
+  const googleLoginMutation = useMutation({
+    mutationFn: (credential: string) => authApi.googleLogin(credential),
+    onSuccess: (response) => {
+      const { user, accessToken } = response.data;
+      queryClient.clear();
+      setAuth(user, accessToken);
+      toast.success("Đăng nhập Google thành công!");
+      navigate("/");
+    },
+    onError: (error: any) => {
+      const message = error.response?.data?.message || "Đăng nhập Google thất bại";
+      toast.error(message);
+    },
+  });
+
+  /**
    * Hook Đăng ký
    */
   const registerMutation = useMutation({
@@ -41,7 +59,7 @@ export const useAuth = () => {
     onSuccess: (_, variables) => {
       queryClient.clear();
       toast.success("Đăng ký tài khoản thành công! 🎉");
-      navigate(`/verify-otp?email=${variables.email}`);
+      navigate(`/verify-otp?email=${encodeURIComponent(variables.email)}`);
     },
     onError: (error: any) => {
       const message = error.response?.data?.message || "Đăng ký thất bại";
@@ -135,6 +153,8 @@ export const useAuth = () => {
   return {
     login: loginMutation.mutate,
     isLoggingIn: loginMutation.isPending,
+    googleLogin: googleLoginMutation.mutate,
+    isGoogleLoggingIn: googleLoginMutation.isPending,
     loginError: loginMutation.error,
 
     register: registerMutation.mutate,

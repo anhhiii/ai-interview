@@ -76,6 +76,36 @@ class AuthController {
   });
 
   /**
+   * Đăng nhập bằng Google
+   */
+  googleLogin = asyncHandler(async (req: Request, res: Response) => {
+    const user = await this.authService.googleLogin(req.body.credential);
+
+    const payload = {
+      id: user.id,
+      email: user.email,
+      role: user.role,
+      emailVerifyAt: user.emailVerifiedAt,
+      status: user.status,
+    } as TokenPayload;
+
+    const accessToken = generateAccessToken(payload);
+    const refreshToken = generateRefreshToken(payload);
+
+    res.cookie('refreshToken', refreshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+    });
+
+    return sendResponse(res, 200, 'Google login successful', {
+      user: toUserResponseDTO(user),
+      accessToken,
+      refreshToken,
+    });
+  });
+
+  /**
    * Làm mới token
    */
   refreshToken = asyncHandler(async (req: Request, res: Response) => {

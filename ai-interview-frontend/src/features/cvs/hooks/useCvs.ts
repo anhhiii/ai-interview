@@ -32,11 +32,25 @@ export const useCvs = (options: { enabled?: boolean } = {}) => {
     },
   });
 
+  const deleteMutation = useMutation({
+    mutationFn: (cvId: string) => cvApi.deleteCv(cvId),
+    onSuccess: () => {
+      toast.success("Xóa CV thành công!");
+      queryClient.invalidateQueries({ queryKey: ["my-cvs"] });
+    },
+    onError: (error: any) => {
+      const message = error.response?.data?.error || error.response?.data?.message || "Xóa CV thất bại";
+      toast.error(message);
+    },
+  });
+
   return {
     cvs: cvsResponse || [],
     isLoading,
     refetch,
     uploadCv: uploadMutation.mutateAsync,
     isUploading: uploadMutation.isPending,
+    deleteCv: deleteMutation.mutateAsync,
+    isDeleting: deleteMutation.isPending,
   };
 };

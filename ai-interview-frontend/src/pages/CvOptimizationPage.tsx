@@ -82,7 +82,15 @@ const CvOptimizationPage: React.FC = () => {
   if (selectedTemplate && selectedTemplate.htmlStructure) {
     try {
       const templateFn = Handlebars.compile(selectedTemplate.htmlStructure);
-      generatedHtml = templateFn(optimizedResult.optimizedData);
+      const dataText = JSON.stringify(optimizedResult.optimizedData || {});
+      const hasVietnamese = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(dataText);
+      const hardSkills: string[] = optimizedResult.optimizedData?.hardSkills || [];
+      const isGroupedSkills = hardSkills.some((s: string) => typeof s === 'string' && s.includes(':'));
+      generatedHtml = templateFn({
+        ...optimizedResult.optimizedData,
+        isEnglish: !hasVietnamese,
+        isGroupedSkills,
+      });
     } catch (err) {
       console.error("Lỗi khi render Handlebars:", err);
       generatedHtml = `<div class="p-10 text-red-500 font-bold">Lỗi Render Template CV!</div>`;

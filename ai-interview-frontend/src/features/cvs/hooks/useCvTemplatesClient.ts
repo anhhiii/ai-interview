@@ -1,13 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
-import { cvTemplateAdminApi } from "../api/cvTemplateAdmin.api";
+import apiClient from "../../../shared/services/apiClient";
+import type { CvTemplate } from "../api/cvTemplateAdmin.api";
 
 export const useCvTemplatesClient = () => {
   const { data: templates = [], isLoading } = useQuery({
     queryKey: ["client-cv-templates"],
     queryFn: async () => {
       try {
-        // Tạm thời gọi API Admin để lấy danh sách mẫu (Giả định đang test bằng tài khoản Admin)
-        const allTemplates = await cvTemplateAdminApi.getAll();
+        const allTemplates = await apiClient.get<any, CvTemplate[]>("/cv-templates");
         return allTemplates.filter(t => t.isActive);
       } catch (error) {
         console.error("Lỗi khi fetch templates:", error);

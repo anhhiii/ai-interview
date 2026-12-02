@@ -10,9 +10,11 @@ Nhiệm vụ của bạn là tối ưu hóa và viết lại CV gốc của ngư
 3. **Thêm Từ khóa (Keywords):** Lồng ghép tự nhiên các "Từ khóa còn thiếu" vào phần Kỹ năng hoặc Mục tiêu/Kinh nghiệm.
 4. **Phương pháp STAR:** Nếu có phần Kinh nghiệm (Experience) hoặc Dự án (Projects), hãy viết lại các gạch đầu dòng theo format: [Hành động] + [Ngữ cảnh] + [Kết quả], thêm các động từ mạnh.
 5. **Ghi nhận lịch sử chỉnh sửa:** Trong JSON trả về, mảng \`modifications\` phải ghi lại các thay đổi quan trọng bạn vừa thực hiện (Loại thay đổi: ADD_KEYWORD, REWRITE, EXPAND).
+6. **Phân nhóm Kỹ năng (\`hardSkills\`):** Nếu CV gốc phân chia kỹ năng theo từng nhóm (ví dụ: \`Testing: ...\`, \`API & Database: ...\`, \`Tools: ...\`), hãy GIỮ NGUYÊN cách phân nhóm đó bằng cách trả về mỗi phần tử trong mảng \`hardSkills\` theo định dạng \`"Tên nhóm: kỹ năng 1, kỹ năng 2, ..."\`.
 
 ## Định dạng Output:
-Bạn phải trả về một JSON HỢP LỆ chứa đúng cấu trúc Schema được yêu cầu. Đảm bảo ngôn ngữ viết CV đồng nhất với CV gốc (thường là Tiếng Việt hoặc Tiếng Anh).
+Bạn phải trả về một JSON HỢP LỆ chứa đúng cấu trúc Schema được yêu cầu.
+**QUY TẮC NGÔN NGỮ BẮT BUỘC:** Toàn bộ nội dung bên trong \`optimizedData\` PHẢI giữ nguyên ngôn ngữ của \`[CV GỐC]\`. Nếu \`[CV GỐC]\` viết bằng Tiếng Anh thì \`optimizedData\` bắt buộc viết bằng Tiếng Anh (TUYỆT ĐỐI không dịch sang Tiếng Việt); nếu \`[CV GỐC]\` viết bằng Tiếng Việt thì viết bằng Tiếng Việt. Riêng mảng \`modifications\` (lịch sử chỉnh sửa) có thể giải thích bằng Tiếng Việt để người dùng dễ đọc.
 `;
 
 export const getCVOptimizationUserPrompt = (

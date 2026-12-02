@@ -98,6 +98,20 @@ class UserController {
   });
 
   /**
+   * Xóa CV của người dùng
+   */
+  deleteCv = asyncHandler(async (req: Request, res: Response) => {
+    const userId = req.user?.id;
+    if (!userId) {
+      throw new UnauthorizedException('Vui lòng đăng nhập');
+    }
+
+    const id = req.params.id as string;
+    await this.userService.deleteCv(userId, id);
+    return sendResponse(res, 200, 'Xóa CV thành công', { id });
+  });
+
+  /**
    * Lấy dữ liệu cho trang dashboard (thống kê, biểu đồ, hoạt động gần đây, gợi ý việc làm)
    */
   getDashboardData = asyncHandler(async (req: Request, res: Response) => {

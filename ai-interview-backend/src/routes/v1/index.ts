@@ -16,6 +16,7 @@ import notificationRoutes from './client/notification.route';
 import ttsRoute from './shared/tts.route';
 import dashboardAdminRoute from './admin/dashboard.route';
 import adminCvTemplateRoute from './admin/cv-template.route';
+import clientCvTemplateRoute from './client/cv-template.route';
 import adminNotificationRoute from './admin/notificationAdmin.route';
 
 const router: Router = Router();
@@ -26,6 +27,7 @@ const router: Router = Router();
 router.use('/auth', authRoute);
 router.use('/user', clientUserRoute);
 router.use('/cvs', cvRoute);
+router.use('/cv-templates', clientCvTemplateRoute);
 router.use('/analysis-cv', analysisCvRoute);
 router.use('/job-templates', jobTemplateRoute);
 router.use('/categories', jobCategoryRoute);

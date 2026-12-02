@@ -77,7 +77,7 @@ const SubscriptionPage: React.FC = () => {
             <div className="mb-6">
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-green-50 text-green-700 text-[11px] font-bold rounded-full mb-4 border border-green-100">
                 <span className="material-symbols-outlined text-[14px]">verified</span>
-                Quyền lợi đặc được
+                Quyền lợi đạt được
               </span>
               <h3 className="text-[18px] font-bold text-text-primary mb-4">
                 Nâng cấp kỹ năng phỏng vấn toàn diện với AI
@@ -93,16 +93,69 @@ const SubscriptionPage: React.FC = () => {
             </div>
           </motion.div>
 
-          {/* Hero illustration placeholder */}
+          {/* Animated AI Interview Preview Card */}
           <motion.div
             initial={{ opacity: 0, x: 30 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
             className="hidden lg:flex items-center justify-center"
           >
-            <div className="w-full max-w-md aspect-[4/3] bg-gradient-to-br from-primary/5 via-violet-50 to-amber-50 rounded-3xl border border-gray-100 flex flex-col items-center justify-center gap-4 shadow-sm">
-              <span className="material-symbols-outlined text-[80px] text-primary/30">school</span>
-              <p className="text-[14px] text-text-tertiary font-medium">Luyện phỏng vấn AI thông minh</p>
+            <div className="relative w-full max-w-md aspect-[4/3] bg-gradient-to-br from-primary/10 via-violet-50 to-amber-50 rounded-3xl border border-primary/15 p-6 shadow-lg flex flex-col justify-between overflow-hidden">
+              {/* Top status bar */}
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2 bg-white/90 backdrop-blur px-3 py-1.5 rounded-full shadow-sm border border-gray-100">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="text-[12px] font-semibold text-gray-700">AI Interview Live</span>
+                </div>
+                <motion.div
+                  animate={{ y: [0, -4, 0] }}
+                  transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
+                  className="bg-primary text-white text-[11px] font-bold px-3 py-1 rounded-full shadow-md shadow-primary/25"
+                >
+                  92% Match Score
+                </motion.div>
+              </div>
+
+              {/* Center animated voice waveform */}
+              <div className="flex flex-col items-center justify-center gap-3 my-2">
+                <motion.div
+                  animate={{ scale: [1, 1.06, 1] }}
+                  transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+                  className="w-16 h-16 rounded-2xl bg-white shadow-md border border-primary/10 flex items-center justify-center"
+                >
+                  <span className="material-symbols-outlined text-[36px] text-primary">graphic_eq</span>
+                </motion.div>
+                <div className="flex items-center gap-1.5 h-6">
+                  {[0.4, 0.9, 0.6, 1, 0.5, 0.8, 0.45].map((h, idx) => (
+                    <motion.span
+                      key={idx}
+                      animate={{ scaleY: [0.35, h, 0.35] }}
+                      transition={{
+                        duration: 1.1,
+                        repeat: Infinity,
+                        delay: idx * 0.12,
+                        ease: 'easeInOut',
+                      }}
+                      className="w-1.5 h-6 bg-primary/60 rounded-full origin-center"
+                    />
+                  ))}
+                </div>
+              </div>
+
+              {/* Bottom floating STAR feedback card */}
+              <motion.div
+                animate={{ y: [0, 3, 0] }}
+                transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+                className="bg-white/95 backdrop-blur rounded-2xl p-3.5 border border-gray-100 shadow-sm flex items-center gap-3"
+              >
+                <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                  <span className="material-symbols-outlined text-[20px]">verified</span>
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[12px] font-bold text-gray-800 truncate">Phản hồi theo chuẩn STAR</p>
+                  <p className="text-[11px] text-gray-500 truncate">Phân tích điểm mạnh, điểm yếu & gợi ý cải thiện</p>
+                </div>
+              </motion.div>
             </div>
           </motion.div>
         </section>
@@ -129,18 +182,18 @@ const SubscriptionPage: React.FC = () => {
               ))
             ) : (
               <div className="col-span-full py-20 text-center bg-white rounded-2xl border border-dashed border-gray-200">
-                 <span className="material-symbols-outlined text-[48px] text-gray-200 mb-2">inventory_2</span>
-                 <p className="text-text-tertiary">Hiện chưa có gói dịch vụ nào được mở bán.</p>
+                <span className="material-symbols-outlined text-[48px] text-gray-200 mb-2">inventory_2</span>
+                <p className="text-text-tertiary">Hiện chưa có gói dịch vụ nào được mở bán.</p>
               </div>
             )}
           </div>
         </section>
 
         {/* Payment Modal */}
-        <PaymentModal 
-          isOpen={isModalOpen} 
-          onClose={handleCloseModal} 
-          paymentInfo={paymentInfo} 
+        <PaymentModal
+          isOpen={isModalOpen}
+          onClose={handleCloseModal}
+          paymentInfo={paymentInfo}
           isLoading={isPurchasing}
         />
 
