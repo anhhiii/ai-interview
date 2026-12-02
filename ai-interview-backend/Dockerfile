@@ -50,7 +50,7 @@ COPY package*.json ./
 COPY prisma ./prisma/
 
 # Cài đặt production dependencies & copy Prisma runtime client từ builder
-RUN npm ci --omit=dev
+RUN npm ci --omit=dev --ignore-scripts
 COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
 
 # Copy code JavaScript đã build từ builder
