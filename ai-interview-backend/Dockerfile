@@ -12,7 +12,7 @@ COPY package*.json ./
 COPY prisma ./prisma/
 
 # Cài đặt toàn bộ dependencies (bao gồm devDependencies để biên dịch TypeScript)
-RUN npm ci
+RUN npm ci --ignore-scripts
 
 # Copy toàn bộ mã nguồn
 COPY . .
